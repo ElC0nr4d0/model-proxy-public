@@ -175,8 +175,8 @@ async def main():
         check("T8a Queue nach Disconnect leer", snap["queued"] == 0,
               f"queued={snap['queued']}")
 
-        # --- T9: Starvation/Aging ---
-        print("T9: Aging (starvation_s=15)")
+        # --- T9: CODING startet nach Ruhezeit (IDLE_HOLD) ---
+        print("T9: CODING nach Ruhezeit bedient")
         t0 = time.monotonic()
         st9, d9, dt9 = await post_chat(
             sess, RES, "a" * 100,

@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.log
 tests/test_duplicates.py
+# Enthaelt API-Tokens: niemals committen
+proxy_config.json
+
+DOWNSTREAM_TOKENS.txt

@@ -26,6 +26,15 @@ class QueuedRequest:
     gate: asyncio.Event = field(default_factory=asyncio.Event)  # offen = an Client senden
     requeued: asyncio.Event = field(default_factory=asyncio.Event)  # nach ABORT -> neu halten
     dropped: bool = False
+    stalled: bool = False          # Stall-Guard: Upstream-Prefill-Hang erkannt
+    provider_error: bytes | None = None  # 200-Response mit Fehler-Payload (NInfer-Worker-Crash mid-Stream)
+    content_sent: bool = False     # echtes content/reasoning-Chunk an Client geflossen (Requeue-Fenster zu)
+    client: str = ""               # Downstream-Client-Name (aus benanntem API-Token)
+    upstream_idx: int | None = None  # vom Scheduler zugewiesenes Upstream (Load-Balancing)
+    tried_upstreams: set = field(default_factory=set)  # Upstreams, die DIESEN Request bereits abgelehnt haben
+    est_tokens: int = 0            # geschaetzte Prompt-Laenge (chars/3, beim Enqueue)
+    last_abort_at: float = 0.0     # Cooldown: Zeitpunkt des letzten Prioritäts-Aborts
+    _live_meta: dict | None = None  # letzte Live-Prefill-Metrik (Opfer-Auswahl)
     # non-streaming Ergebnis:
     result: tuple | None = None          # (status, bytes) bei DONE
     error: Exception | None = None
